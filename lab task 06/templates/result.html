@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results - AI Object Counter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎯</span>
+                <h1>AI Object Counter</h1>
+            </div>
+            <p class="tagline">Analysis Complete</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Results Section -->
+            <section class="results-section">
+                <h2>Detection Results</h2>
+                
+                <!-- Video Player -->
+                <div class="video-container">
+                    <video controls autoplay class="result-video">
+                        <source src="{{ url_for('serve_result', filename=video_file) }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+
+                <!-- Counts Dashboard -->
+                <div class="counts-dashboard">
+                    <h3>Object Counts (Line Crossings)</h3>
+                    <div class="counts-grid">
+                        <div class="count-card person">
+                            <span class="count-icon">🚶</span>
+                            <span class="count-value">{{ counts.get('person', 0) }}</span>
+                            <span class="count-label">Persons</span>
+                        </div>
+                        <div class="count-card car">
+                            <span class="count-icon">🚗</span>
+                            <span class="count-value">{{ counts.get('car', 0) }}</span>
+                            <span class="count-label">Cars</span>
+                        </div>
+                        <div class="count-card bicycle">
+                            <span class="count-icon">🚲</span>
+                            <span class="count-value">{{ counts.get('bicycle', 0) }}</span>
+                            <span class="count-label">Bicycles</span>
+                        </div>
+                        <div class="count-card motorcycle">
+                            <span class="count-icon">🏍️</span>
+                            <span class="count-value">{{ counts.get('motorcycle', 0) }}</span>
+                            <span class="count-label">Motorcycles</span>
+                        </div>
+                        <div class="count-card bus">
+                            <span class="count-icon">🚌</span>
+                            <span class="count-value">{{ counts.get('bus', 0) }}</span>
+                            <span class="count-label">Buses</span>
+                        </div>
+                        <div class="count-card truck">
+                            <span class="count-icon">🚚</span>
+                            <span class="count-value">{{ counts.get('truck', 0) }}</span>
+                            <span class="count-label">Trucks</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Total Count -->
+                <div class="total-count">
+                    <h3>Total Objects Counted</h3>
+                    <div class="total-value">
+                        {% set total = counts.get('person', 0) + counts.get('car', 0) + counts.get('bicycle', 0) + counts.get('motorcycle', 0) + counts.get('bus', 0) + counts.get('truck', 0) %}
+                        {{ total }}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="actions">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <span>Analyze Another Video</span>
+                        <span class="btn-icon">📹</span>
+                    </a>
+                    <a href="{{ url_for('serve_result', filename=video_file) }}" download class="btn btn-secondary">
+                        <span>Download Video</span>
+                        <span class="btn-icon">⬇️</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Info Section -->
+            <section class="info-section">
+                <h3>About the Detection</h3>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h4>Model Used</h4>
+                        <p>YOLOv8 Nano (COCO Dataset)</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>Line Crossing</h4>
+                        <p>Objects are counted when they cross the horizontal line in the middle of the frame</p>
+                    </div>
+                    <div class="info-card">
+                        <h4>Tracking</h4>
+                        <p>Each object is tracked to avoid double counting</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>AI Object Counting System | Powered by YOLOv8 & Flask</p>
+        </footer>
+    </div>
+</body>
+</html>

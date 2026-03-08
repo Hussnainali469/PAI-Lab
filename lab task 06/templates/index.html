@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Object Counter - Video Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🎯</span>
+                <h1>AI Object Counter</h1>
+            </div>
+            <p class="tagline">Powered by YOLOv8 Computer Vision</p>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% if processing %}
+                <!-- Processing Section -->
+                <section class="processing-section">
+                    <div class="processing-card">
+                        <div class="spinner"></div>
+                        <h2>Processing Your Video</h2>
+                        <p class="status-message" id="statusMessage">{{ status.message }}</p>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="progressBar" style="width: {{ status.progress }}%"></div>
+                        </div>
+                        <p class="progress-text" id="progressText">{{ status.progress }}%</p>
+                    </div>
+                </section>
+
+                <script>
+                    // Poll for status updates
+                    function checkStatus() {
+                        fetch('/status')
+                            .then(response => response.json())
+                            .then(data => {
+                                document.getElementById('statusMessage').textContent = data.message;
+                                document.getElementById('progressBar').style.width = data.progress + '%';
+                                document.getElementById('progressText').textContent = data.progress + '%';
+                                
+                                if (!data.is_processing && data.result_video) {
+                                    window.location.href = '/result';
+                                } else if (data.is_processing) {
+                                    setTimeout(checkStatus, 1000);
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error checking status:', error);
+                                setTimeout(checkStatus, 2000);
+                            });
+                    }
+                    checkStatus();
+                </script>
+            {% else %}
+                <!-- Upload Section -->
+                <section class="upload-section">
+                    <div class="upload-card">
+                        <div class="upload-icon">📹</div>
+                        <h2>Upload Your Video</h2>
+                        <p>Upload a video to detect and count objects crossing a line</p>
+                        
+                        <form action="{{ url_for('upload_video') }}" method="POST" enctype="multipart/form-data" class="upload-form">
+                            <div class="file-input-wrapper">
+                                <input type="file" name="video" id="videoInput" accept=".mp4,.avi,.mov,.mkv,.wmv" required>
+                                <label for="videoInput" class="file-label">
+                                    <span class="file-icon">📁</span>
+                                    <span class="file-text" id="fileName">Choose video file</span>
+                                </label>
+                            </div>
+                            <button type="submit" class="submit-btn">
+                                <span>Start Analysis</span>
+                                <span class="btn-icon">🚀</span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Features Section -->
+                <section class="features-section">
+                    <h2>Detected Objects</h2>
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <span class="feature-icon">🚶</span>
+                            <h3>Persons</h3>
+                            <p>Detect and count people</p>
+                        </div>
+                        <div class="feature-card">
+                            <span class="feature-icon">🚗</span>
+                            <h3>Cars</h3>
+                            <p>Count passing vehicles</p>
+                        </div>
+                        <div class="feature-card">
+                            <span class="feature-icon">🚲</span>
+                            <h3>Bicycles</h3>
+                            <p>Track cyclists</p>
+                        </div>
+                        <div class="feature-card">
+                            <span class="feature-icon">🏍️</span>
+                            <h3>Motorcycles</h3>
+                            <p>Detect motorcycles</p>
+                        </div>
+                        <div class="feature-card">
+                            <span class="feature-icon">🚌</span>
+                            <h3>Buses</h3>
+                            <p>Count public transport</p>
+                        </div>
+                        <div class="feature-card">
+                            <span class="feature-icon">🚚</span>
+                            <h3>Trucks</h3>
+                            <p>Track heavy vehicles</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- How It Works Section -->
+                <section class="how-it-works">
+                    <h2>How It Works</h2>
+                    <div class="steps-grid">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <h3>Upload</h3>
+                            <p>Select and upload your video file</p>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <h3>Process</h3>
+                            <p>AI analyzes each frame</p>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <h3>Count</h3>
+                            <p>Objects crossing a line are counted</p>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <h3>Results</h3>
+                            <p>View annotated video with counts</p>
+                        </div>
+                    </div>
+                </section>
+
+                <script>
+                    // Update file name display
+                    document.getElementById('videoInput').addEventListener('change', function(e) {
+                        const fileName = e.target.files[0] ? e.target.files[0].name : 'Choose video file';
+                        document.getElementById('fileName').textContent = fileName;
+                    });
+                </script>
+            {% endif %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>AI Object Counting System | Powered by YOLOv8 & Flask</p>
+        </footer>
+    </div>
+</body>
+</html>
